@@ -1,0 +1,83 @@
+TAP version 13
+# Subtest: HTTP contractor lifecycle, role separation, domestic handoff and unsupported callbacks
+ok 1 - HTTP contractor lifecycle, role separation, domestic handoff and unsupported callbacks
+  ---
+  duration_ms: 162.225622
+  type: 'test'
+  ...
+# Subtest: Concurrent duplicate creation and separate retry keys cannot duplicate the economic leg
+ok 2 - Concurrent duplicate creation and separate retry keys cannot duplicate the economic leg
+  ---
+  duration_ms: 56.774802
+  type: 'test'
+  ...
+# Subtest: Expired and cancelled work never signs; concurrent holds cannot exceed capacity
+ok 3 - Expired and cancelled work never signs; concurrent holds cannot exceed capacity
+  ---
+  duration_ms: 113.625109
+  type: 'test'
+  ...
+# Subtest: Lost RPC acknowledgement survives restart, rebroadcast reuses bytes; one evidence posting
+ok 4 - Lost RPC acknowledgement survives restart, rebroadcast reuses bytes; one evidence posting
+  ---
+  duration_ms: 65.902633
+  type: 'test'
+  ...
+# Subtest: Pre-sign failure and confirmed revert preserve or release principal at the correct boundary
+ok 5 - Pre-sign failure and confirmed revert preserve or release principal at the correct boundary
+  ---
+  duration_ms: 35.52205
+  type: 'test'
+  ...
+# Subtest: Database refuses a changed execution context
+ok 6 - Database refuses a changed execution context
+  ---
+  duration_ms: 23.917006
+  type: 'test'
+  ...
+# Subtest: Persisted network receipt recovers an accepted transfer after ACK loss and a cold adapter restart
+ok 7 - Persisted network receipt recovers an accepted transfer after ACK loss and a cold adapter restart
+  ---
+  duration_ms: 48.059491
+  type: 'test'
+  ...
+# Subtest: Parallel execution signs once, and a principal mismatch holds settlement for review
+ok 8 - Parallel execution signs once, and a principal mismatch holds settlement for review
+  ---
+  duration_ms: 45.054767
+  type: 'test'
+  ...
+# Subtest: Exact boundary conversions preserve cents and six-decimal USDC
+ok 9 - Exact boundary conversions preserve cents and six-decimal USDC
+  ---
+  duration_ms: 5.436523
+  type: 'test'
+  ...
+# Subtest: Fixture identity, beneficiary and source cannot be overridden
+ok 10 - Fixture identity, beneficiary and source cannot be overridden
+  ---
+  duration_ms: 0.645063
+  type: 'test'
+  ...
+# Subtest: Domestic and denied routes never ask for a chain quote
+ok 11 - Domestic and denied routes never ask for a chain quote
+  ---
+  duration_ms: 0.224588
+  type: 'test'
+  ...
+# {"environment":"isolated_anvil_fixture","hash":"0xf61dd91695aa186b06752b26fb1e9a6b540ed8188f24da021820b501497fbc8b","block":"1","receivedUnits":"3500000","settlementRows":1}
+# Subtest: Sepolia transport on isolated Anvil: native EVM execution, event evidence and break handling
+ok 12 - Sepolia transport on isolated Anvil: native EVM execution, event evidence and break handling
+  ---
+  duration_ms: 326.521979
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1104.076751

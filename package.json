@@ -1,0 +1,31 @@
+{
+  "name": "independent-usdc-leg",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "build": "tsc -p tsconfig.json",
+    "start": "node --env-file=.env dist/src/server.js",
+    "demo": "node --env-file=.env scripts/demo.mjs",
+    "test": "node --env-file=.env --import tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "pg": "8.16.3",
+    "viem": "2.54.1",
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "@foundry-rs/anvil": "1.5.1",
+    "@types/node": "22.15.30",
+    "@types/pg": "8.15.5",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "ws": "8.21.0"
+  }
+}

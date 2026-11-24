@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: rail
+      POSTGRES_USER: rail
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?run npm run setup}
+    ports:
+      - "127.0.0.1:55439:5432"
+    volumes:
+      - rail-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rail -d rail"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgres://rail:${DB_PASSWORD}@db:5432/rail
+      RAIL_MODE: simulation
+      AGENT_TOKEN: ${AGENT_TOKEN}
+      OPERATOR_TOKEN: ${OPERATOR_TOKEN}
+      BIND: 0.0.0.0
+    ports:
+      - "127.0.0.1:3971:3971"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3971/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  rail-data: {}
