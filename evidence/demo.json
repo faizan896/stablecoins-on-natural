@@ -1,6 +1,6 @@
 {
   "contractor": {
-    "id": "9c45f03c-b066-4b6d-9e4a-437ce8c2f2a8",
+    "id": "7ece8f30-ac9e-4572-8b39-9a75701eb6cf",
     "leg": "demo-contractor-001",
     "idempotencyKey": "demo-contractor-001-create",
     "agent": "agt_22222222222222222222222222222222",
@@ -17,7 +17,7 @@
       "reason": "Canadian fixture accepts USDC directly; no fiat payout requested",
       "source": "0x1111111111111111111111111111111111111111",
       "network": "simulated-sepolia",
-      "expiresAt": "2026-11-24T22:01:12.592Z",
+      "expiresAt": "2026-11-24T22:17:47.673Z",
       "feeCapWei": "0",
       "mockChecks": {
         "identity": "pass",
@@ -37,45 +37,45 @@
     "hash": "0xcda5f72977467fff7e7fa4f2291c5a08531fb1bbe0f5812847e2b2f45fbdcf5d",
     "held": false,
     "consumed": true,
-    "createdAt": "2026-11-24T21:56:12.600Z",
+    "createdAt": "2026-11-24T22:12:47.685Z",
     "trace": [
       {
-        "at": "2026-11-24T21:56:12.602092+00:00",
+        "at": "2026-11-24T22:12:47.68656+00:00",
         "state": "created",
         "reason": null
       },
       {
-        "at": "2026-11-24T21:56:12.602976+00:00",
+        "at": "2026-11-24T22:12:47.687345+00:00",
         "state": "validating",
         "reason": null
       },
       {
-        "at": "2026-11-24T21:56:12.603732+00:00",
+        "at": "2026-11-24T22:12:47.688781+00:00",
         "state": "awaiting_authorization",
         "reason": "Canadian fixture accepts USDC directly; no fiat payout requested"
       },
       {
-        "at": "2026-11-24T21:56:12.612125+00:00",
+        "at": "2026-11-24T22:12:47.701123+00:00",
         "state": "approved",
         "reason": "operator_approved_quoted_terms"
       },
       {
-        "at": "2026-11-24T21:56:12.613618+00:00",
+        "at": "2026-11-24T22:12:47.701563+00:00",
         "state": "reserved",
         "reason": null
       },
       {
-        "at": "2026-11-24T21:56:12.62222+00:00",
+        "at": "2026-11-24T22:12:47.707544+00:00",
         "state": "signed",
         "reason": "intent_persisted"
       },
       {
-        "at": "2026-11-24T21:56:12.627896+00:00",
+        "at": "2026-11-24T22:12:47.710037+00:00",
         "state": "submitted",
         "reason": null
       },
       {
-        "at": "2026-11-24T21:56:12.636439+00:00",
+        "at": "2026-11-24T22:12:47.717728+00:00",
         "state": "settled",
         "reason": null
       }
@@ -87,7 +87,7 @@
       "feeWei": "0",
       "logIndex": 0,
       "blockHash": "0x660cd82752a770bdc609d7bb40933dee929732ea321627dbf9013063e27de50b",
-      "recordedAt": "2026-11-24T21:56:12.634418+00:00",
+      "recordedAt": "2026-11-24T22:12:47.71597+00:00",
       "asset": "USDC",
       "network": "simulated-sepolia",
       "chainId": null,
@@ -96,13 +96,13 @@
       "destination": "0x2222222222222222222222222222222222222222"
     },
     "mode": "simulation",
-    "approvalRef": "22958563445f75032902d0f259c7784afc54fe63f69d351ad9c958e97d86bf65",
+    "approvalRef": "f4ba2535888a3d63f574f2b7572dcb0cd2514d4499d32090b38db57752b0a4ec",
     "outcome": "Contractor token payment confirmed",
     "spendableBalance": "not_assessed",
     "naturalProcessing": false
   },
   "domestic": {
-    "id": "a1776142-f268-4394-a2b8-3e467538dfb5",
+    "id": "394f80fe-0b40-4b44-8888-ce29659793a1",
     "leg": "demo-domestic-001",
     "idempotencyKey": "demo-domestic-001-create",
     "agent": "agt_22222222222222222222222222222222",
@@ -119,7 +119,7 @@
       "reason": "US beneficiary requires USD in bank account",
       "source": null,
       "network": null,
-      "expiresAt": "2026-11-24T22:01:12.644Z",
+      "expiresAt": "2026-11-24T22:17:47.725Z",
       "feeCapWei": null,
       "mockChecks": {
         "identity": "pass",
@@ -139,27 +139,27 @@
     "hash": null,
     "held": false,
     "consumed": false,
-    "createdAt": "2026-11-24T21:56:12.644Z",
+    "createdAt": "2026-11-24T22:12:47.725Z",
     "trace": [
       {
-        "at": "2026-11-24T21:56:12.644831+00:00",
+        "at": "2026-11-24T22:12:47.726235+00:00",
         "state": "created",
         "reason": null
       },
       {
-        "at": "2026-11-24T21:56:12.645166+00:00",
+        "at": "2026-11-24T22:12:47.726462+00:00",
         "state": "validating",
         "reason": null
       },
       {
-        "at": "2026-11-24T21:56:12.645431+00:00",
+        "at": "2026-11-24T22:12:47.72664+00:00",
         "state": "domestic_handoff",
         "reason": "US beneficiary requires USD in bank account"
       }
     ],
     "receipt": null,
     "mode": "simulation",
-    "approvalRef": "f3943887c925736c418817f244fb344a91ac98084b45de4d756f52f89d83b6af",
+    "approvalRef": "2d82153116271febd0307e4cccddf1a5eaeb7d23009a22391ddad3e989a474cc",
     "outcome": "Use a domestic bank payment",
     "spendableBalance": "not_assessed",
     "naturalProcessing": false

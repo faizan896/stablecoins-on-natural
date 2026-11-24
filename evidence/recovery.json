@@ -1,0 +1,178 @@
+{
+  "environment": "isolated Anvil, fixture ERC-20, local PostgreSQL",
+  "chainId": 11155111,
+  "request": {
+    "body": {
+      "data": {
+        "attributes": {
+          "amount": 350,
+          "currency": "USD",
+          "walletId": "wal_11111111111111111111111111111111",
+          "counterparty": {
+            "type": "handle",
+            "value": "@contractor-ca"
+          }
+        }
+      }
+    },
+    "headers": {
+      "idempotency-key": "invoice-17-create",
+      "x-instance-id": "contractor-run",
+      "x-route-leg": "invoice-17-leg"
+    },
+    "paymentId": "41be17bb-4802-4b52-8aad-b22c1aa619cc"
+  },
+  "quote": {
+    "rail": "usdc",
+    "asset": "USDC",
+    "units": "3500000",
+    "reason": "Canadian fixture accepts USDC directly; no fiat payout requested",
+    "source": "0x543b79B8bC67062A29f4af2402e8804C757E9609",
+    "network": "ethereum-sepolia",
+    "expiresAt": "2026-11-24T22:17:49.584Z",
+    "feeCapWei": "144419000000000",
+    "mockChecks": {
+      "identity": "pass",
+      "sanctions": "pass",
+      "monitoring": "pass",
+      "spendLimit": "pass",
+      "travelRule": "not_applicable",
+      "addressRisk": "pass",
+      "jurisdiction": "pass"
+    },
+    "destination": "0x2222222222222222222222222222222222222222",
+    "eligibility": "fixture_checks_only",
+    "liquidityUnits": "20000000",
+    "estimatedFeeWei": "109408000000000",
+    "settlementWindow": "After inclusion and finalized checkpoint; ordinarily minutes, unbounded during stalls"
+  },
+  "approval": {
+    "state": "reserved",
+    "approvalRef": "39896dd14e65b0b703167202fae87344fd45fecabed58923a91e0e4c56a38afe"
+  },
+  "before": {
+    "senderUnits": "20000000",
+    "recipientUnits": "0",
+    "senderNonce": 0,
+    "settlementRows": 0
+  },
+  "minedBeforeRecovery": {
+    "senderUnits": "16500000",
+    "recipientUnits": "3500000",
+    "senderNonce": 1,
+    "settlementRows": 0
+  },
+  "lostReply": {
+    "state": "requires_reconciliation",
+    "reason": "submission_unknown",
+    "hash": "0x3b01fa17cfd02bde73ec97af198e77198f80cdff7fa2a02a3bad9429ada257cb"
+  },
+  "recovery": {
+    "processKilled": "SIGKILL",
+    "newProcess": true,
+    "replayedPaymentId": "41be17bb-4802-4b52-8aad-b22c1aa619cc",
+    "receiptReadFailure": "observation_unavailable",
+    "signedPayloadHashes": [
+      "0x3b01fa17cfd02bde73ec97af198e77198f80cdff7fa2a02a3bad9429ada257cb",
+      "0x3b01fa17cfd02bde73ec97af198e77198f80cdff7fa2a02a3bad9429ada257cb"
+    ],
+    "identicalBytes": true,
+    "concurrentCreates": 8,
+    "concurrentReconciles": 12,
+    "postSettlementExecuteRetries": 8
+  },
+  "after": {
+    "senderUnits": "16500000",
+    "recipientUnits": "3500000",
+    "senderNonce": 1,
+    "settlementRows": 1
+  },
+  "transferLogs": 1,
+  "transfer": {
+    "from": "0x543b79B8bC67062A29f4af2402e8804C757E9609",
+    "to": "0x2222222222222222222222222222222222222222",
+    "units": "3500000"
+  },
+  "independentlyReadReceipt": {
+    "status": "success",
+    "hash": "0x3b01fa17cfd02bde73ec97af198e77198f80cdff7fa2a02a3bad9429ada257cb",
+    "block": "1",
+    "blockHash": "0xcd436d9cb0776c3ccc21872d292bdbb9c681982b088fe1ef5b20af4709cbc8bd",
+    "canonicalBlockHash": "0xcd436d9cb0776c3ccc21872d292bdbb9c681982b088fe1ef5b20af4709cbc8bd",
+    "finalizedHead": "17",
+    "gasUsed": "54704",
+    "effectiveGasPrice": "2000000000"
+  },
+  "postings": [
+    {
+      "payment_id": "41be17bb-4802-4b52-8aad-b22c1aa619cc",
+      "hash": "0x3b01fa17cfd02bde73ec97af198e77198f80cdff7fa2a02a3bad9429ada257cb",
+      "log_index": 0,
+      "units": "3500000"
+    }
+  ],
+  "trace": [
+    {
+      "at": "2026-11-24T22:12:49.63534+00:00",
+      "state": "created",
+      "reason": null
+    },
+    {
+      "at": "2026-11-24T22:12:49.636557+00:00",
+      "state": "validating",
+      "reason": null
+    },
+    {
+      "at": "2026-11-24T22:12:49.637319+00:00",
+      "state": "awaiting_authorization",
+      "reason": "Canadian fixture accepts USDC directly; no fiat payout requested"
+    },
+    {
+      "at": "2026-11-24T22:12:49.655354+00:00",
+      "state": "approved",
+      "reason": "operator_approved_quoted_terms"
+    },
+    {
+      "at": "2026-11-24T22:12:49.656264+00:00",
+      "state": "reserved",
+      "reason": null
+    },
+    {
+      "at": "2026-11-24T22:12:49.700769+00:00",
+      "state": "signed",
+      "reason": "intent_persisted"
+    },
+    {
+      "at": "2026-11-24T22:12:49.708991+00:00",
+      "state": "requires_reconciliation",
+      "reason": "submission_unknown"
+    },
+    {
+      "at": "2026-11-24T22:12:50.434369+00:00",
+      "state": "requires_reconciliation",
+      "reason": "observation_unavailable"
+    },
+    {
+      "at": "2026-11-24T22:12:50.481853+00:00",
+      "state": "settled",
+      "reason": null
+    }
+  ],
+  "receipt": {
+    "hash": "0x3b01fa17cfd02bde73ec97af198e77198f80cdff7fa2a02a3bad9429ada257cb",
+    "block": "1",
+    "units": "3500000",
+    "feeWei": "109408000000000",
+    "logIndex": 0,
+    "blockHash": "0xcd436d9cb0776c3ccc21872d292bdbb9c681982b088fe1ef5b20af4709cbc8bd",
+    "recordedAt": "2026-11-24T22:12:50.479743+00:00",
+    "asset": "USDC",
+    "network": "ethereum-sepolia",
+    "chainId": 11155111,
+    "tokenContract": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+    "source": "0x543b79B8bC67062A29f4af2402e8804C757E9609",
+    "destination": "0x2222222222222222222222222222222222222222"
+  },
+  "outcome": "Contractor token payment confirmed",
+  "naturalProcessing": false
+}
