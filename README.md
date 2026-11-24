@@ -4,7 +4,26 @@ A single outbound settlement leg for a contractor who accepts USDC. An agent sub
 
 **What works.** The supplied simulation runs through HTTP and PostgreSQL without payment credentials. The Sepolia transport signs and broadcasts ERC-20 transfers and checks finalized receipts. Its execution path was tested on an isolated Anvil chain using a fixture token. Public Sepolia and Natural sandbox execution remain unverified. This is an independently developed contribution for technical review.
 
-## Run the two scenarios
+## Open the engineering console on your Mac
+
+Install Node.js 22.13+ and Docker Desktop with Compose. In the project directory run
+
+```sh
+npm ci
+npm run setup
+docker compose up -d --build --wait
+npm run build
+npm run demo
+npm run console
+```
+
+In a second terminal, run `open http://127.0.0.1:3980`. Overview and Explorer read persisted payments. The simulation uses durable PostgreSQL transfer records. Local EVM starts a disposable Anvil process with a fixture ERC-20 and a fresh signer. The shared preview can display public Sepolia evidence while keeping public execution disabled.
+
+Choose **Create payment → Local EVM → Request quote**. To approve, click **Pair operator** and run the displayed command in a terminal in the same checkout. Then click **Check pairing → Approve quote → Execute payment → Reconcile payment**. Pairing expires after two hours. On the local EVM, reconciliation advances the test chain before inspecting its finalized head. Local EVM snapshots remain inspectable after console restart, while the underlying disposable chain is replaced. Simulation payments persist across service restarts.
+
+Open **Recovery lab** and click each action in order. The lab uses its own disposable signer, schema, chain and API processes. Each click releases one checkpoint of the same assertion-backed recovery test used by CI. The final comparison records recipient units, nonce, Transfer events and SQL postings. **Inspect payment** opens the reconciled trace and receipt. [Recovery walkthrough and evidence](docs/engineering-review.md)
+
+## Run the two command-line scenarios
 
 Use Node 22+, npm, Docker and Docker Compose. Start from this directory. Ports 3971 and 55439 bind to loopback.
 

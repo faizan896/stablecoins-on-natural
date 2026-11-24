@@ -10,6 +10,8 @@ Natural describes MMRs composed of Route Legs, with durable intent recorded befo
 
 ## What engineers can run
 
+Start the [engineering console](../README.md#open-the-engineering-console-on-your-mac) and open the Recovery Lab. Inspect the recipient balance after mining, when the payment still shows an uncertain submission and the ledger has zero postings. Restart the API, replay the request, rebroadcast and reconcile. Compare the two hashes, recipient balance and posting count. These are the same checks we propose running against the internal Route Leg implementation.
+
 From the repository root, run `npm run setup`, `docker compose up -d --build --wait`, then `npm run demo`. One fixture agent pays a Canadian contractor 3.50 test units under an operator-approved quote. The adapter reserves principal, persists signed intent, records submission and checks independent settlement evidence. A US beneficiary requesting dollars in a bank account returns a domestic handoff. Running the same demo again reads the same two records.
 
 The Sepolia transport pins Circle's USDC contract and checks signer, chain, decimals, balance, gas, receipt, canonical block and Transfer log. The isolated EVM test moves tokens and verifies the recipient balance. A successful receipt without the expected transfer goes to review. The database prevents a second posting. Natural sandbox, public Sepolia execution, fiat funding and off-ramp availability are outside the captured run. [Evidence](../evidence/tests.tap) · [Runbook](testnet.md)

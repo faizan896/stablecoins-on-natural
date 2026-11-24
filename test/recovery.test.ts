@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { access, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -91,6 +91,28 @@ async function startApi(t: TestContext, env: NodeJS.ProcessEnv) {
     await delay(50);
   }
   throw new Error("Local API did not become ready");
+}
+
+// In guided mode the console releases fixed checkpoints. All observations and
+// assertions still run here against the separate API, EVM and database.
+async function checkpoint(next: string, observation: unknown) {
+  const dir = process.env.RECOVERY_STEP_DIR;
+  if (!dir) return;
+  await writeFile(
+    join(dir, "status.tmp"),
+    JSON.stringify({ next, observation, at: new Date().toISOString() }),
+  );
+  await rename(join(dir, "status.tmp"), join(dir, "status.json"));
+  const deadline = Date.now() + 300_000;
+  while (Date.now() < deadline) {
+    try {
+      await access(join(dir, "allow-" + next));
+      return;
+    } catch {
+      await delay(125);
+    }
+  }
+  throw Error("Guided recovery run expired");
 }
 
 test("HTTP recovery after Anvil mines a transfer and the RPC response is lost", async (t) => {
@@ -190,6 +212,7 @@ test("HTTP recovery after Anvil mines a transfer and the RPC response is lost", 
     senderNonce: 0,
     settlementRows: 0,
   });
+  await checkpoint("submit", { payment: approved, before });
   const lost = await command("execute");
   const minedBeforeRecovery = await snapshot();
   assert.equal(lost.reason, "submission_unknown");
@@ -202,6 +225,7 @@ test("HTTP recovery after Anvil mines a transfer and the RPC response is lost", 
     senderNonce: 1,
     settlementRows: 0,
   });
+  await checkpoint("restart", { payment: lost, before, minedBeforeRecovery });
   await first.kill();
   const second = await startApi(t, env);
   assert.notEqual(first.pid, second.pid);
@@ -217,11 +241,24 @@ test("HTTP recovery after Anvil mines a transfer and the RPC response is lost", 
   const offline = await command("reconcile");
   assert.equal(offline.reason, "observation_unavailable");
   assert.ok(offline.held && !offline.consumed && offline.receipt === null);
+  await checkpoint("rebroadcast", {
+    payment: offline,
+    before,
+    minedBeforeRecovery,
+    replayedId: replay.id,
+    newProcess: first.pid !== second.pid,
+  });
   await command("rebroadcast");
   assert.equal(proxy.attempts.length, 2);
   assert.ok(proxy.attempts[0] === proxy.attempts[1], "identical signed bytes");
   assert.equal(keccak256(proxy.attempts[0]!), lost.hash);
   // Anvil's synthetic finalized tag advances as local blocks are mined.
+  await checkpoint("reconcile", {
+    payment: await call("GET", leg, agent),
+    before,
+    minedBeforeRecovery,
+    payloadHashes: proxy.attempts.map((raw) => keccak256(raw)),
+  });
   await node.rpc("anvil_mine", [toHex(80)]);
   await Promise.all(Array.from({ length: 12 }, () => command("reconcile")));
   await Promise.all(Array.from({ length: 8 }, () => command("execute")));

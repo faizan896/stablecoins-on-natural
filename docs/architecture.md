@@ -1,5 +1,24 @@
 # One outbound USDC Route Leg
 
+~~~mermaid
+flowchart LR
+  Browser[React console] --> Gateway[Session and CSRF checks]
+  Pair[Local operator pairing CLI] --> Sessions[(PostgreSQL sessions)]
+  Sessions --> Gateway
+  Gateway -->|fixture agent or paired operator| Sim[Simulation API]
+  Gateway -->|fixture agent or paired operator| Local[Local EVM API]
+  Sim --> PG[(PostgreSQL state and simulated transfers)]
+  Local --> Anvil[Isolated Anvil and fixture ERC-20]
+  Local --> LocalDB[(Isolated PostgreSQL schema)]
+  Gateway -->|fixed checkpoints| Lab[Recovery test harness]
+  Lab --> Children[Disposable API processes and fault-injecting RPC proxy]
+  Children --> TestChain[Dedicated Anvil and schema]
+  Lab --> Archive[(Recovery evidence archive)]
+  Operator[Separate loopback testnet operator] --> PublicAPI[Dedicated testnet API and DB]
+  PublicAPI -->|pinned chain and token| Sepolia[Ethereum Sepolia RPC]
+  Gateway -->|read only| Evidence[Published public-chain evidence]
+~~~
+
 A local compatibility boundary accepts the documented subset of a Pay-shaped instruction and attribution headers. An authenticated simulator fixture selects the payer and resolves a pre-enrolled counterparty. A future internal Natural caller would instead send an authorized, reserved leg with a stable identifier. No Natural payment is created during this flow.
 
 ~~~mermaid

@@ -1,6 +1,8 @@
 # Ethereum Sepolia operator runbook
 
-**Execution evidence.** The real signing, broadcast, ERC-20 event and finalized-head code passed on isolated Anvil. This repository contains no public Sepolia transaction hash. No authorized funded test wallet, beneficiary, RPC configuration or Natural sandbox key was supplied. The sandbox and a blockchain testnet are independent environments.
+Run `npm run sepolia:inspect` after setup to generate a dedicated local configuration and check public finalized balances. The signer, recipient and private configuration live outside the checkout under the user's local application data directory. The [funding snapshot](../evidence/sepolia-funding.json) contains public addresses, balances and a block reference. A faucet deposit can take several minutes to reach a finalized block.
+
+The generated configuration uses port 3975. Use that port for BASE when following the commands below. Only on a private workstation, the console can be started with `CONSOLE_PUBLIC_LOCAL=YES CONSOLE_PUBLIC_CONFIG="$HOME/.local/share/natural-rail-sepolia/testnet.env" npm run console` after starting the separate testnet API. Keep this configuration off shared previews.
 
 ## Configure a dedicated test instance
 

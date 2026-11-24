@@ -35,11 +35,8 @@ export async function isolatedDatabase() {
     throw new Error("Tests require a local database");
   const admin = new Pool({ connectionString });
   await admin.query("CREATE SCHEMA " + schema);
-  const pool = new Pool({
-    connectionString,
-    options: "-c search_path=" + schema,
-  });
   url.searchParams.set("options", "-c search_path=" + schema);
+  const pool = new Pool({ connectionString: url.toString() });
   return {
     pool,
     connectionString: url.toString(),

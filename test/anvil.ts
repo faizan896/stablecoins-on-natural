@@ -31,6 +31,8 @@ export async function startAnvil(t: TestContext) {
     process.execPath,
     [
       "node_modules/@foundry-rs/anvil/bin.mjs",
+      "--host",
+      "127.0.0.1",
       "--port",
       String(port),
       "--chain-id",

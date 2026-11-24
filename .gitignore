@@ -5,3 +5,7 @@ dist/
 !.env.example
 *.key
 coverage/
+*.pem
+*.log
+.DS_Store
+private/
