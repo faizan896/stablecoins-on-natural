@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { EventEmitter, once } from "node:events";
 import { RailAdapter } from "../src/adapter.js";
 import { SimulatedChain } from "../src/simulation.js";
 import { fixture, httpFixture, pay } from "./helpers.js";
@@ -235,6 +236,32 @@ test("Pre-sign failure and confirmed revert preserve or release principal at the
   assert.equal(p.held, false);
   await assert.rejects(f.adapter.execute(id));
 });
+test("Missing evidence cannot clear a previously observed transfer mismatch", async (t) => {
+  const chain = new SimulatedChain();
+  const f = await fixture(chain);
+  t.after(f.close);
+  const id = await f.reserved();
+  await f.adapter.execute(id);
+  const observe = chain.observe.bind(chain);
+  chain.observe = async () => ({
+    kind: "break",
+    reason: "transfer_event_mismatch",
+  });
+  await f.adapter.reconcile(id);
+  chain.observe = async () => {
+    throw new Error("offline");
+  };
+  await f.adapter.reconcile(id);
+  assert.equal((await f.adapter.read(id)).reason, "transfer_event_mismatch");
+  chain.observe = async () => ({ kind: "pending", reason: "receipt_missing" });
+  await f.adapter.reconcile(id);
+  assert.equal((await f.adapter.read(id)).reason, "transfer_event_mismatch");
+  await assert.rejects(f.adapter.rebroadcast(id), /retry_not_allowed/);
+  chain.observe = observe;
+  await f.adapter.reconcile(id);
+  assert.equal((await f.adapter.read(id)).state, "settled");
+});
+
 test("Database refuses a changed execution context", async (t) => {
   const f = await fixture();
   t.after(f.close);
@@ -242,6 +269,41 @@ test("Database refuses a changed execution context", async (t) => {
     f.adapter.store.migrate("different-context"),
     /database_bound/,
   );
+});
+
+test("Late broadcast acknowledgement cannot clear a reconciliation break", async (t) => {
+  const chain = new SimulatedChain();
+  const broadcast = chain.broadcast.bind(chain);
+  const gate = new EventEmitter();
+  const arrived = once(gate, "broadcast");
+  const resume = once(gate, "release");
+  chain.broadcast = async (raw) => {
+    const hash = await broadcast(raw);
+    gate.emit("broadcast");
+    await resume;
+    return hash;
+  };
+  chain.observe = async () => ({
+    kind: "break",
+    reason: "transfer_event_mismatch",
+  });
+  const f = await fixture(chain);
+  t.after(f.close);
+  const id = await f.reserved();
+  const inFlight = f.adapter.execute(id);
+  try {
+    await arrived;
+    await f.adapter.reconcile(id);
+    assert.equal((await f.adapter.read(id)).reason, "transfer_event_mismatch");
+  } finally {
+    gate.emit("release");
+    await inFlight;
+  }
+  const p = await f.adapter.read(id);
+  assert.equal(p.state, "requires_reconciliation");
+  assert.equal(p.reason, "transfer_event_mismatch");
+  assert.ok(p.held && !p.consumed && p.receipt === null);
+  await assert.rejects(f.adapter.rebroadcast(id), /retry_not_allowed/);
 });
 
 test("Persisted network receipt recovers an accepted transfer after ACK loss and a cold adapter restart", async (t) => {

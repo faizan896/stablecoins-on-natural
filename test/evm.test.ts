@@ -1,87 +1,27 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import { createServer, type AddressInfo } from "node:net";
-import { once } from "node:events";
-import { setTimeout as delay } from "node:timers/promises";
-import { readFile, mkdtemp, writeFile, rm, chmod } from "node:fs/promises";
+import { mkdtemp, writeFile, rm, chmod } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  createPublicClient,
-  http,
-  keccak256,
-  encodeAbiParameters,
-  toHex,
-  erc20Abi,
-  type Address,
-  type Hex,
-} from "viem";
+import { erc20Abi, toHex } from "viem";
 import { privateKeyToAccount, generatePrivateKey } from "viem/accounts";
 import { fileSigner, SepoliaChain } from "../src/sepolia.js";
-import { chainId, token, simRecipient, termsOf } from "../src/domain.js";
+import { token, simRecipient, termsOf } from "../src/domain.js";
 import { fixture, httpFixture } from "./helpers.js";
+import { startAnvil } from "./anvil.js";
 
-async function sparePort() {
-  const s = createServer();
-  s.listen(0, "127.0.0.1");
-  await once(s, "listening");
-  const port = (s.address() as AddressInfo).port;
-  await new Promise<void>((resolve) => s.close(() => resolve()));
-  return port;
-}
 test("Sepolia transport on isolated Anvil: native EVM execution, event evidence and break handling", async (t) => {
-  const port = await sparePort(),
-    url = "http://127.0.0.1:" + port;
-  const child = spawn(
-    process.execPath,
-    [
-      "node_modules/@foundry-rs/anvil/bin.mjs",
-      "--port",
-      String(port),
-      "--chain-id",
-      String(chainId),
-      "--accounts",
-      "0",
-    ],
-    { stdio: "ignore" },
-  );
-  const exit = once(child, "exit");
-  t.after(async () => {
-    child.kill("SIGTERM");
-    await exit;
-  });
-  const client = createPublicClient({
-    transport: http(url, { retryCount: 0 }),
-    cacheTime: 0,
-  });
-  let ready = false;
-  for (let i = 0; i < 100; i++) {
-    try {
-      ready = (await client.getChainId()) === chainId;
-    } catch {}
-    if (ready) break;
-    await delay(50);
-  }
-  assert.ok(ready, "Anvil started");
-  const rpc = async (method: string, params: unknown[]) => {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-    });
-    const data = await res.json();
-    assert.ok(!data.error, method + " failed");
-    return data.result;
-  };
+  const { url, client, rpc, slot, storage, balanceSlot } = await startAnvil(t);
   const key = generatePrivateKey(),
     account = privateKeyToAccount(key);
   const temp = await mkdtemp(join(tmpdir(), "test-signer-"));
   t.after(() => rm(temp, { recursive: true, force: true }));
   const keyPath = join(temp, "key");
-  await writeFile(keyPath, key, { mode: 0o644 });
+  await writeFile(keyPath, "", { mode: 0o600 });
+  await chmod(keyPath, 0o644);
   await assert.rejects(fileSigner(keyPath), /unsafe_signer_file/);
   await chmod(keyPath, 0o600);
+  await writeFile(keyPath, key);
   const signer = await fileSigner(keyPath);
   assert.throws(
     () => new SepoliaChain(url, signer, signer.address),
@@ -92,15 +32,6 @@ test("Sepolia transport on isolated Anvil: native EVM execution, event evidence 
     /invalid_address/,
   );
   const rail = new SepoliaChain(url, signer, simRecipient);
-  const runtime = (await readFile("test/fixture-runtime.hex", "utf8")).trim();
-  const slot = (n: bigint) => toHex(n, { size: 32 });
-  const storage = (key: Hex, n: bigint) =>
-    rpc("anvil_setStorageAt", [token, key, slot(n)]);
-  const balanceSlot = (a: Address) =>
-    keccak256(
-      encodeAbiParameters([{ type: "address" }, { type: "uint256" }], [a, 0n]),
-    );
-  await rpc("anvil_setCode", [token, runtime]);
   await storage(slot(1n), 18n);
   await assert.rejects(rail.quote(3500000n), /unexpected_decimals/);
   await storage(slot(1n), 6n);

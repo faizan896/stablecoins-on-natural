@@ -37,6 +37,8 @@ The tests create and remove isolated PostgreSQL schemas. The EVM test starts a l
 
 ## Review path
 
+With dependencies and PostgreSQL running as above, run `npm run demo:recovery` to follow a single HTTP payment through approval, a mined ERC-20 transfer, lost RPC acknowledgement, API process kill, restart, rebroadcast and reconciliation. It starts a private Anvil node and disposable signer. The demo checks token balances, nonce, transfer logs and the PostgreSQL posting independently. Set `RECOVERY_EVIDENCE` to a local output filename to save the full trace and receipt as JSON.
+
 | Question | Read |
 |---|---|
 | Does Natural expose a rail we can call? | [Public architecture research and source links](docs/natural-architecture-research.md) |

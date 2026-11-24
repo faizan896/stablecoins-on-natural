@@ -11,6 +11,7 @@
     "build": "tsc -p tsconfig.json",
     "start": "node --env-file=.env dist/src/server.js",
     "demo": "node --env-file=.env scripts/demo.mjs",
+    "demo:recovery": "node --env-file=.env --import tsx --test test/recovery.test.ts",
     "test": "node --env-file=.env --import tsx --test test/*.test.ts"
   },
   "dependencies": {

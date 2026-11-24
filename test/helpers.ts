@@ -25,7 +25,7 @@ export function pay(amount = 350, value: Payee = "@contractor-ca") {
     },
   });
 }
-export async function fixture(chain: Transport = new SimulatedChain()) {
+export async function isolatedDatabase() {
   const schema = "test_" + randomUUID().replaceAll("-", "");
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString)
@@ -39,23 +39,27 @@ export async function fixture(chain: Transport = new SimulatedChain()) {
     connectionString,
     options: "-c search_path=" + schema,
   });
-  const adapter = new RailAdapter(new Store(pool), chain);
-  await adapter.initialize();
-  async function reserved(leg = randomUUID() as string) {
-    const id = await adapter.create(pay(), leg, leg, "fixture-run");
-    await adapter.approve(id, (await adapter.read(id)).approvalRef);
-    return id;
-  }
+  url.searchParams.set("options", "-c search_path=" + schema);
   return {
     pool,
-    adapter,
-    reserved,
+    connectionString: url.toString(),
     close: async () => {
       await pool.end();
       await admin.query("DROP SCHEMA " + schema + " CASCADE");
       await admin.end();
     },
   };
+}
+export async function fixture(chain: Transport = new SimulatedChain()) {
+  const database = await isolatedDatabase();
+  const adapter = new RailAdapter(new Store(database.pool), chain);
+  await adapter.initialize();
+  async function reserved(leg = randomUUID() as string) {
+    const id = await adapter.create(pay(), leg, leg, "fixture-run");
+    await adapter.approve(id, (await adapter.read(id)).approvalRef);
+    return id;
+  }
+  return { ...database, adapter, reserved };
 }
 export async function httpFixture(adapter: RailAdapter) {
   const agent = randomBytes(32).toString("hex"),

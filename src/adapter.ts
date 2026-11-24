@@ -45,6 +45,13 @@ function signed(p: Payment): Signed {
   );
   return { raw: p.raw_tx, hash: p.hash, nonce: Number(p.nonce) };
 }
+function hasReconciliationBreak(p: Payment) {
+  return (
+    p.state === "requires_reconciliation" &&
+    p.reason !== "submission_unknown" &&
+    p.reason !== "observation_unavailable"
+  );
+}
 export interface AuthorizedLegPort {
   create(
     body: Instruction,
@@ -244,13 +251,7 @@ export class RailAdapter implements AuthorizedLegPort {
   async rebroadcast(id: string) {
     const tx = await this.store.transaction(async (db) => {
       const p = await this.store.locked(db, id);
-      if (p.state === "requires_reconciliation") {
-        requireThat(
-          p.reason === "submission_unknown" ||
-            p.reason === "observation_unavailable",
-          "retry_not_allowed",
-        );
-      }
+      requireThat(!hasReconciliationBreak(p), "retry_not_allowed");
       requireThat(
         p.quote.units === String(BigInt(p.cents) * 10000n),
         "principal_mismatch",
@@ -279,14 +280,13 @@ export class RailAdapter implements AuthorizedLegPort {
     }
     await this.store.transaction(async (db) => {
       const p = await this.store.locked(db, id);
-      // A concurrently reconciled receipt always wins over an earlier broadcast response.
-      if (
-        p.hash !== tx.hash ||
-        p.consumed ||
-        !p.held ||
-        ["pending_confirmation", "settled", "failed"].includes(p.state)
-      )
-        return;
+      // A broadcast response can resolve submission uncertainty. Once a receipt
+      // observation takes ownership of the state, only reconciliation may advance it.
+      const awaitingAck =
+        p.state === "signed" ||
+        (p.state === "requires_reconciliation" &&
+          p.reason === "submission_unknown");
+      if (!awaitingAck || p.hash !== tx.hash || p.consumed || !p.held) return;
       await this.store.transition(
         db,
         p,
@@ -340,6 +340,15 @@ export class RailAdapter implements AuthorizedLegPort {
         );
         return;
       }
+      // Missing evidence cannot resolve a previously observed mismatch or
+      // reopen the same-byte rebroadcast gate. Keep the original break visible.
+      if (
+        hasReconciliationBreak(p) &&
+        (observed.kind === "pending" ||
+          (observed.kind === "break" &&
+            observed.reason === "observation_unavailable"))
+      )
+        return;
       if (observed.kind === "pending") {
         await this.store.transition(
           db,
