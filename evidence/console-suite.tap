@@ -1,0 +1,171 @@
+TAP version 13
+# Subtest: HTTP contractor lifecycle, role separation, domestic handoff and unsupported callbacks
+ok 1 - HTTP contractor lifecycle, role separation, domestic handoff and unsupported callbacks
+  ---
+  duration_ms: 161.08818
+  type: 'test'
+  ...
+# Subtest: Concurrent duplicate creation and separate retry keys cannot duplicate the economic leg
+ok 2 - Concurrent duplicate creation and separate retry keys cannot duplicate the economic leg
+  ---
+  duration_ms: 79.364317
+  type: 'test'
+  ...
+# Subtest: Expired and cancelled work never signs; concurrent holds cannot exceed capacity
+ok 3 - Expired and cancelled work never signs; concurrent holds cannot exceed capacity
+  ---
+  duration_ms: 156.518858
+  type: 'test'
+  ...
+# Subtest: Lost RPC acknowledgement survives restart, rebroadcast reuses bytes; one evidence posting
+ok 4 - Lost RPC acknowledgement survives restart, rebroadcast reuses bytes; one evidence posting
+  ---
+  duration_ms: 100.422286
+  type: 'test'
+  ...
+# Subtest: Pre-sign failure and confirmed revert preserve or release principal at the correct boundary
+ok 5 - Pre-sign failure and confirmed revert preserve or release principal at the correct boundary
+  ---
+  duration_ms: 77.150283
+  type: 'test'
+  ...
+# Subtest: Missing evidence cannot clear a previously observed transfer mismatch
+ok 6 - Missing evidence cannot clear a previously observed transfer mismatch
+  ---
+  duration_ms: 64.459349
+  type: 'test'
+  ...
+# Subtest: Database refuses a changed execution context
+ok 7 - Database refuses a changed execution context
+  ---
+  duration_ms: 40.950916
+  type: 'test'
+  ...
+# Subtest: Late broadcast acknowledgement cannot clear a reconciliation break
+ok 8 - Late broadcast acknowledgement cannot clear a reconciliation break
+  ---
+  duration_ms: 79.563953
+  type: 'test'
+  ...
+# Subtest: Persisted network receipt recovers an accepted transfer after ACK loss and a cold adapter restart
+ok 9 - Persisted network receipt recovers an accepted transfer after ACK loss and a cold adapter restart
+  ---
+  duration_ms: 59.798333
+  type: 'test'
+  ...
+# Subtest: Parallel execution signs once, and a principal mismatch holds settlement for review
+ok 10 - Parallel execution signs once, and a principal mismatch holds settlement for review
+  ---
+  duration_ms: 72.125404
+  type: 'test'
+  ...
+# Subtest: Browser gateway preserves role, request identity, mode and quote approval boundaries
+ok 11 - Browser gateway preserves role, request identity, mode and quote approval boundaries
+  ---
+  duration_ms: 1063.911033
+  type: 'test'
+  ...
+# Subtest: Recovery lab permits only its owner's current checkpoint and persists verified EVM evidence
+ok 12 - Recovery lab permits only its owner's current checkpoint and persists verified EVM evidence
+  ---
+  duration_ms: 3478.389654
+  type: 'test'
+  ...
+# Subtest: Exact boundary conversions preserve cents and six-decimal USDC
+ok 13 - Exact boundary conversions preserve cents and six-decimal USDC
+  ---
+  duration_ms: 5.675622
+  type: 'test'
+  ...
+# Subtest: Fixture identity, beneficiary and source cannot be overridden
+ok 14 - Fixture identity, beneficiary and source cannot be overridden
+  ---
+  duration_ms: 0.779744
+  type: 'test'
+  ...
+# Subtest: Domestic and denied routes never ask for a chain quote
+ok 15 - Domestic and denied routes never ask for a chain quote
+  ---
+  duration_ms: 0.195827
+  type: 'test'
+  ...
+# {"environment":"isolated_anvil_fixture","hash":"0x4d68d2840aeb5dcc24f319f8e43c6865067c56d5c67ae9d7e1c67dd1429131e0","block":"1","receivedUnits":"3500000","settlementRows":1}
+# Subtest: Sepolia transport on isolated Anvil: native EVM execution, event evidence and break handling
+ok 16 - Sepolia transport on isolated Anvil: native EVM execution, event evidence and break handling
+  ---
+  duration_ms: 428.927279
+  type: 'test'
+  ...
+# Agent request {
+#   body: { data: { attributes: [Object] } },
+#   headers: {
+#     'idempotency-key': 'invoice-17-create',
+#     'x-instance-id': 'contractor-run',
+#     'x-route-leg': 'invoice-17-leg'
+#   },
+#   paymentId: '08e0da82-f464-45c4-85f2-ca023fe70ff0'
+# }
+# Selected route usdc 3500000 Canadian fixture accepts USDC directly; no fiat payout requested
+# Operator approval {
+#   state: 'reserved',
+#   approvalRef: 'e46fad6071ac5c61627d615a04a2edf21fdca35cd9258fc407df68cf3dfc3b9e'
+# }
+# created
+# validating
+# awaiting_authorization Canadian fixture accepts USDC directly; no fiat payout requested
+# approved operator_approved_quoted_terms
+# reserved
+# signed intent_persisted
+# requires_reconciliation submission_unknown
+# requires_reconciliation observation_unavailable
+# settled
+# RPC payload hashes [
+#   '0xdbadcdc22269fc70d243bb8e89373c1d61eb0883eaa30c548958a9ac0a268df8',
+#   '0xdbadcdc22269fc70d243bb8e89373c1d61eb0883eaa30c548958a9ac0a268df8'
+# ]
+# Before execution / after lost response / after recovery {
+#   senderUnits: '20000000',
+#   recipientUnits: '0',
+#   senderNonce: 0,
+#   settlementRows: 0
+# } {
+#   senderUnits: '16500000',
+#   recipientUnits: '3500000',
+#   senderNonce: 1,
+#   settlementRows: 0
+# } {
+#   senderUnits: '16500000',
+#   recipientUnits: '3500000',
+#   senderNonce: 1,
+#   settlementRows: 1
+# }
+# Final receipt (isolated Anvil) {
+#   hash: '0xdbadcdc22269fc70d243bb8e89373c1d61eb0883eaa30c548958a9ac0a268df8',
+#   block: '1',
+#   units: '3500000',
+#   feeWei: '109408000000000',
+#   logIndex: 0,
+#   blockHash: '0xd445b07b03d5011052ce25a19d4f1ab3b3a120bad2468d11e45cc2ed6e6bc2f5',
+#   recordedAt: '2026-11-24T23:08:12.8171+00:00',
+#   asset: 'USDC',
+#   network: 'ethereum-sepolia',
+#   chainId: 11155111,
+#   tokenContract: '0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238',
+#   source: '0xFCb9fF51eb9b15D98961a06f25F32cFa0cB02D8C',
+#   destination: '0x2222222222222222222222222222222222222222'
+# }
+# Subtest: HTTP recovery after Anvil mines a transfer and the RPC response is lost
+ok 17 - HTTP recovery after Anvil mines a transfer and the RPC response is lost
+  ---
+  duration_ms: 2035.230226
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5162.372937

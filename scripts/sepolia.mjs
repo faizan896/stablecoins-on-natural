@@ -63,13 +63,13 @@ const chainId = await client.getChainId();
 if (chainId !== 11155111) throw Error("Wrong chain");
 const contract = "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238";
 const block = await client.getBlock({ blockTag: "finalized" });
-const balance = (owner) =>
+const balance = (owner, blockNumber = block.number) =>
   client.readContract({
     address: contract,
     abi: erc20Abi,
     functionName: "balanceOf",
     args: [owner],
-    blockNumber: block.number,
+    blockNumber,
   });
 const [wei, units, recipientUnits, decimals] = await Promise.all([
   client.getBalance({ address: source, blockNumber: block.number }),
@@ -82,6 +82,11 @@ const [wei, units, recipientUnits, decimals] = await Promise.all([
   }),
 ]);
 if (decimals !== 6) throw Error("Unexpected token decimals");
+const tip = await client.getBlock({ blockTag: "latest" });
+const [tipWei, tipUnits] = await Promise.all([
+  client.getBalance({ address: source, blockNumber: tip.number }),
+  balance(source, tip.number),
+]);
 const data = {
   environment: "public_sepolia",
   checkedAt: new Date().toISOString(),
@@ -96,8 +101,18 @@ const data = {
   usdc: formatUnits(units, 6),
   recipientUnits: String(recipientUnits),
   proposedUnits: "500000",
+  latest: {
+    block: String(tip.number),
+    hash: tip.hash,
+    eth: formatEther(tipWei),
+    usdc: formatUnits(tipUnits, 6),
+  },
   funding:
-    units < 500000n || wei === 0n ? "funding_required" : "preflight_required",
+    tipUnits < 500000n || tipWei === 0n
+      ? "funding_required"
+      : units < 500000n || wei === 0n
+        ? "deposit_awaiting_finality"
+        : "funded_check_fee_quote",
 };
 await writeFile(
   join(dir, "funding.json"),

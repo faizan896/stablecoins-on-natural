@@ -734,8 +734,15 @@ function Environment({ d, env }) {
             <KV name="Finalized block">{f.finalizedBlock}</KV>
             <KV name="USDC contract">{f.contract}</KV>
             <KV name="Test sender">{f.source}</KV>
-            <KV name="Test USDC">{f.usdc}</KV>
-            <KV name="Sepolia ETH">{f.eth}</KV>
+            <KV name="Finalized test USDC">{f.usdc}</KV>
+            <KV name="Finalized Sepolia ETH">{f.eth}</KV>
+            {f.latest && (
+              <>
+                <KV name="Latest block">{f.latest.block}</KV>
+                <KV name="Latest test USDC">{f.latest.usdc}</KV>
+                <KV name="Latest Sepolia ETH">{f.latest.eth}</KV>
+              </>
+            )}
             <KV name="Funding check">{f.funding.replaceAll("_", " ")}</KV>
           </dl>
         </section>
