@@ -31,7 +31,8 @@ The API recorded `submission_unknown` and retained the hold. After SIGKILL and r
 |---|---|
 | Executed locally | HTTP authentication and role checks, quote approval, reservations and cancellation, same-request concurrency, EIP-1559 signing and broadcast, event and balance checks, process restart, SQL settlement and re-audit. The suite also exercised a local rollback and missing or wrong-amount transfer logs. |
 | Simulated | Payer inventory, recipient enrollment, compliance, USD-to-USDC terms, beneficiary preferences, domestic bank handoff and the ERC-20 contract. Anvil supplied block production and its finalized head. The domestic branch submitted zero bank orders. |
-| Untested externally | Public Sepolia transfer, deployed Circle USDC behavior, independent RPC agreement, real consensus finality, managed custody, live provider statements, public-network congestion, cash-out and bank settlement. No configured signer held both test USDC and Sepolia ETH. No public transaction hash exists for this run. |
+| Later public verification | A subsequent operator-authorized transfer of 0.50 test USDC exercised the deployed Circle testnet contract and consensus finality, with independent RPC and Etherscan checks. [Public evidence](../evidence/sepolia-settlement.json) |
+| Untested externally | Managed custody, live provider statements, recovery from a public RPC acknowledgement loss, congestion handling, cash-out and bank settlement. |
 | Requires Natural | Authenticate an actual agent and its grants, bind one internal MMR Route Leg to a stable payment identity, connect ledger reservations and postings, wire Temporal retries, and reconcile against Bridge statements and Natural's compliance decisions. No Natural sandbox or production transaction was executed. |
 
 ## Replay

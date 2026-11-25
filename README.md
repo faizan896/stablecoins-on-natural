@@ -2,7 +2,7 @@
 
 A single outbound settlement leg for a contractor who accepts USDC. An agent submits a USD-minor-unit instruction, an operator approves a specific quote, and the adapter returns a verifiable token-transfer receipt. A US bank beneficiary goes back to domestic routing before any signing takes place.
 
-**What works.** The supplied simulation runs through HTTP and PostgreSQL without payment credentials. The Sepolia transport signs and broadcasts ERC-20 transfers and checks finalized receipts. Its execution path was tested on an isolated Anvil chain using a fixture token. Public Sepolia and Natural sandbox execution remain unverified. This is an independently developed contribution for technical review.
+**What works.** One authorized transfer of 0.50 Circle test USDC finalized on Ethereum Sepolia. The recipient balance increased by 500,000 base units, and eight reconciliation replays left one PostgreSQL settlement posting. An isolated Anvil test covers lost acknowledgements and restart recovery. Natural sandbox integration remains unverified. [Public transaction](https://sepolia.etherscan.io/tx/0x121b0eb5b8dc7678d8b959cfae0d2129bec12ac1054fa7a374c43182dd2a92cd) · [Settlement evidence](evidence/sepolia-settlement.json) · [18-test suite](evidence/sepolia-suite.tap)
 
 ## Open the engineering console on your Mac
 

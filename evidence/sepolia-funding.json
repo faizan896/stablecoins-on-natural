@@ -1,22 +1,22 @@
 {
   "environment": "public_sepolia",
-  "checkedAt": "2026-11-24T23:13:12.462Z",
+  "checkedAt": "2026-11-25T00:28:03.304Z",
   "chainId": 11155111,
   "contract": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
   "source": "0x145b7740eFff1AAe19aCB916383024fDad306290",
   "destination": "0x3cC45eb7ef347466139E2Bfa752fAfB04E7b8b0b",
   "decimals": 6,
-  "finalizedBlock": "12205626",
-  "blockHash": "0x6da0c49313670e055b9f321dcc328fb452e9b066e11412a1bce1d9dd6fd8d6bd",
-  "eth": "0",
-  "usdc": "0",
-  "recipientUnits": "0",
+  "finalizedBlock": "12205993",
+  "blockHash": "0xc9f7c23281a74940a8c8441cd40375f41edd2610d84d97f85ded9543526b0208",
+  "eth": "0.049999999997267978",
+  "usdc": "19.5",
+  "recipientUnits": "500000",
   "proposedUnits": "500000",
   "latest": {
-    "block": "12205701",
-    "hash": "0x57a2901e88eff5eca4e5736abe7bac068f7a662a33cd5433ac990b28929e1e66",
-    "eth": "0.05",
-    "usdc": "20"
+    "block": "12206058",
+    "hash": "0x35b71d0ec3eeb4c270d8b2449e4cf5ad10aaeb63c6b297e0b82b877b9b20f092",
+    "eth": "0.049999999997267978",
+    "usdc": "19.5"
   },
-  "funding": "deposit_awaiting_finality"
+  "funding": "funded_check_fee_quote"
 }

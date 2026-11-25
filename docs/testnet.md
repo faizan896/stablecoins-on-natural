@@ -28,6 +28,8 @@ OPERATOR_TOKEN=<distinct local operator credential>
 
 5. Run `npm ci && npm run build` and `node --env-file=/absolute/path/to/private.env dist/src/server.js`. Startup only initializes the service and database. It cannot initiate a transfer. GET /health must show testnet. The Compose API and demo script are deliberately configured for simulation.
 
+An operator can optionally set `SEPOLIA_MAX_FEE_PER_GAS_WEI` to a positive integer in the private testnet process environment. When the RPC suggests more, the adapter uses the configured ceiling only if it covers the latest base fee plus the suggested tip. Both quote creation and signing apply this check. The buffered gas limit multiplied by the bid must fit the approved total in wei.
+
 ## Authorize one specific test transfer
 
 The following illustrates separate commands for a human operator. Set AGENT_TOKEN and OPERATOR_TOKEN in the client environment using the secure mechanism appropriate to your host. BASE points only to the loopback test instance. The example proposes **0.50 test USDC**, paid from the configured signer to the enrolled contractor. Creating the quote reads the chain. Never submit a payment solely to discover a fee.
@@ -65,3 +67,11 @@ curl -fsS "$BASE/prototype/legs/$ID" -H "Authorization: Bearer $AGENT_TOKEN"
 ~~~
 
 Verify the resulting hash independently against the Sepolia explorer and another trusted RPC. Match chain, contract, sender, beneficiary, units, receipt block, canonical hash, log index and finality. Save that evidence separately from the included Anvil run. Never delete the DB or rotate to a fresh signer as a recovery shortcut.
+
+## Verify the completed run without sending a transaction
+
+The dedicated database and loopback testnet API retain payment `c8e76fbb-15f1-4b3f-b3fc-f84aee069c5f`. On the operator workstation, the following read-only verifier compares its receipt and SQL posting with a second RPC. A reviewer can inspect the public transaction and archived evidence without the private configuration. [Etherscan](https://sepolia.etherscan.io/tx/0x121b0eb5b8dc7678d8b959cfae0d2129bec12ac1054fa7a374c43182dd2a92cd) · [Archived verifier output](../evidence/sepolia-settlement.json)
+
+~~~sh
+node --env-file="$HOME/.local/share/natural-rail-sepolia/testnet.env" scripts/verify-sepolia.mjs c8e76fbb-15f1-4b3f-b3fc-f84aee069c5f
+~~~

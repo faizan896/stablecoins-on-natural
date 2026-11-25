@@ -1,6 +1,13 @@
 // Read the adapter receipt and verify it against a second, read-only RPC.
 import assert from "node:assert/strict";
-import { createPublicClient, erc20Abi, http, parseEventLogs } from "viem";
+import {
+  createPublicClient,
+  encodeFunctionData,
+  erc20Abi,
+  http,
+  parseEventLogs,
+} from "viem";
+import { Pool } from "pg";
 import { sepolia } from "viem/chains";
 
 const id = process.argv[2];
@@ -24,6 +31,20 @@ assert.equal(mined.transactionHash, payment.hash);
 assert.equal(mined.from.toLowerCase(), quote.source.toLowerCase());
 const token = "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238";
 assert.equal(mined.to.toLowerCase(), token.toLowerCase());
+const tx = await rpc.getTransaction({ hash: receipt.hash });
+assert.equal(tx.type, "eip1559");
+assert.equal(tx.chainId, 11155111);
+assert.equal(tx.value, 0n);
+assert.equal(
+  tx.input,
+  encodeFunctionData({
+    abi: erc20Abi,
+    functionName: "transfer",
+    args: [quote.destination, BigInt(quote.units)],
+  }),
+);
+const signedFeeCapWei = tx.gas * tx.maxFeePerGas;
+assert.ok(signedFeeCapWei <= BigInt(quote.feeCapWei));
 assert.equal(mined.blockNumber.toString(), receipt.block);
 assert.equal(mined.blockHash, receipt.blockHash);
 const canonical = await rpc.getBlock({ blockNumber: mined.blockNumber });
@@ -60,6 +81,24 @@ const before = await balance(mined.blockNumber - 1n);
 const after = await balance(mined.blockNumber);
 // The demonstration uses a dedicated recipient with no concurrent transfers.
 assert.equal(after - before, event.args.value);
+const db = new Pool({ connectionString: process.env.DATABASE_URL });
+let postings;
+try {
+  const { rows } = await db.query(
+    `SELECT payment_id, hash, log_index
+     FROM settlements WHERE payment_id = $1 OR hash = $2`,
+    [id, receipt.hash],
+  );
+  postings = rows.length;
+  assert.equal(postings, 1);
+  assert.equal(rows[0].payment_id, id);
+  assert.equal(rows[0].hash, receipt.hash);
+  assert.equal(rows[0].log_index, event.logIndex);
+} finally {
+  await db.end();
+}
+delete payment.approvalRef;
+delete payment.idempotencyKey;
 console.log(
   JSON.stringify(
     {
@@ -75,6 +114,11 @@ console.log(
       finalizedHash: finalized.hash,
       gasUsed: mined.gasUsed,
       effectiveGasPriceWei: mined.effectiveGasPrice,
+      nonce: tx.nonce,
+      gasLimit: tx.gas,
+      maxFeePerGasWei: tx.maxFeePerGas,
+      signedFeeCapWei,
+      settlementPostings: postings,
       transfer: {
         from: event.args.from,
         to: event.args.to,

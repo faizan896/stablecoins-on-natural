@@ -40,6 +40,7 @@ async function start() {
       env.SEPOLIA_RPC_URL,
       await fileSigner(env.SIGNER_KEY_FILE),
       env.CONTRACTOR_ADDRESS,
+      env.SEPOLIA_MAX_FEE_PER_GAS_WEI,
     );
   } else chain = new SimulatedChain(networkPool);
   const adapter = new RailAdapter(new Store(pool), chain);

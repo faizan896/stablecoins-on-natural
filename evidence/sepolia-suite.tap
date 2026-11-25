@@ -1,0 +1,181 @@
+
+> independent-usdc-leg@0.1.0 test
+> node --env-file=.env --import tsx --test test/*.test.ts
+
+TAP version 13
+# Subtest: HTTP contractor lifecycle, role separation, domestic handoff and unsupported callbacks
+ok 1 - HTTP contractor lifecycle, role separation, domestic handoff and unsupported callbacks
+  ---
+  duration_ms: 166.532415
+  type: 'test'
+  ...
+# Subtest: Concurrent duplicate creation and separate retry keys cannot duplicate the economic leg
+ok 2 - Concurrent duplicate creation and separate retry keys cannot duplicate the economic leg
+  ---
+  duration_ms: 69.510798
+  type: 'test'
+  ...
+# Subtest: Expired and cancelled work never signs; concurrent holds cannot exceed capacity
+ok 3 - Expired and cancelled work never signs; concurrent holds cannot exceed capacity
+  ---
+  duration_ms: 174.362752
+  type: 'test'
+  ...
+# Subtest: Lost RPC acknowledgement survives restart, rebroadcast reuses bytes; one evidence posting
+ok 4 - Lost RPC acknowledgement survives restart, rebroadcast reuses bytes; one evidence posting
+  ---
+  duration_ms: 65.97656
+  type: 'test'
+  ...
+# Subtest: Pre-sign failure and confirmed revert preserve or release principal at the correct boundary
+ok 5 - Pre-sign failure and confirmed revert preserve or release principal at the correct boundary
+  ---
+  duration_ms: 64.296123
+  type: 'test'
+  ...
+# Subtest: Missing evidence cannot clear a previously observed transfer mismatch
+ok 6 - Missing evidence cannot clear a previously observed transfer mismatch
+  ---
+  duration_ms: 76.386015
+  type: 'test'
+  ...
+# Subtest: Database refuses a changed execution context
+ok 7 - Database refuses a changed execution context
+  ---
+  duration_ms: 25.753073
+  type: 'test'
+  ...
+# Subtest: Late broadcast acknowledgement cannot clear a reconciliation break
+ok 8 - Late broadcast acknowledgement cannot clear a reconciliation break
+  ---
+  duration_ms: 45.882637
+  type: 'test'
+  ...
+# Subtest: Persisted network receipt recovers an accepted transfer after ACK loss and a cold adapter restart
+ok 9 - Persisted network receipt recovers an accepted transfer after ACK loss and a cold adapter restart
+  ---
+  duration_ms: 49.947696
+  type: 'test'
+  ...
+# Subtest: Parallel execution signs once, and a principal mismatch holds settlement for review
+ok 10 - Parallel execution signs once, and a principal mismatch holds settlement for review
+  ---
+  duration_ms: 70.071225
+  type: 'test'
+  ...
+# Subtest: Browser gateway preserves role, request identity, mode and quote approval boundaries
+ok 11 - Browser gateway preserves role, request identity, mode and quote approval boundaries
+  ---
+  duration_ms: 842.943957
+  type: 'test'
+  ...
+# Subtest: Recovery lab permits only its owner's current checkpoint and persists verified EVM evidence
+ok 12 - Recovery lab permits only its owner's current checkpoint and persists verified EVM evidence
+  ---
+  duration_ms: 3212.196055
+  type: 'test'
+  ...
+# Subtest: Exact boundary conversions preserve cents and six-decimal USDC
+ok 13 - Exact boundary conversions preserve cents and six-decimal USDC
+  ---
+  duration_ms: 4.187035
+  type: 'test'
+  ...
+# Subtest: Fixture identity, beneficiary and source cannot be overridden
+ok 14 - Fixture identity, beneficiary and source cannot be overridden
+  ---
+  duration_ms: 0.443814
+  type: 'test'
+  ...
+# Subtest: Domestic and denied routes never ask for a chain quote
+ok 15 - Domestic and denied routes never ask for a chain quote
+  ---
+  duration_ms: 0.163156
+  type: 'test'
+  ...
+# Subtest: operator fee ceiling binds the Sepolia quote and signed bytes
+ok 16 - operator fee ceiling binds the Sepolia quote and signed bytes
+  ---
+  duration_ms: 200.669255
+  type: 'test'
+  ...
+# {"environment":"isolated_anvil_fixture","hash":"0xa4276bf1d1f4e2509abd8d28413b62ab7901878f162e22b0db38d4ca9906772e","block":"1","receivedUnits":"3500000","settlementRows":1}
+# Subtest: Sepolia transport on isolated Anvil: native EVM execution, event evidence and break handling
+ok 17 - Sepolia transport on isolated Anvil: native EVM execution, event evidence and break handling
+  ---
+  duration_ms: 299.075417
+  type: 'test'
+  ...
+# Agent request {
+#   body: { data: { attributes: [Object] } },
+#   headers: {
+#     'idempotency-key': 'invoice-17-create',
+#     'x-instance-id': 'contractor-run',
+#     'x-route-leg': 'invoice-17-leg'
+#   },
+#   paymentId: 'c2d80d47-591b-4172-a905-9613d25d5852'
+# }
+# Selected route usdc 3500000 Canadian fixture accepts USDC directly; no fiat payout requested
+# Operator approval {
+#   state: 'reserved',
+#   approvalRef: '673ce0d4f8f6edfedc860e4cb449d597f0080488aa797c38f446a05a4d5690c6'
+# }
+# created
+# validating
+# awaiting_authorization Canadian fixture accepts USDC directly; no fiat payout requested
+# approved operator_approved_quoted_terms
+# reserved
+# signed intent_persisted
+# requires_reconciliation submission_unknown
+# requires_reconciliation observation_unavailable
+# settled
+# RPC payload hashes [
+#   '0xccb2d4f8fee9cfe5c4fe31224580eac953f9e795501560e83a19ef3e1b6c583e',
+#   '0xccb2d4f8fee9cfe5c4fe31224580eac953f9e795501560e83a19ef3e1b6c583e'
+# ]
+# Before execution / after lost response / after recovery {
+#   senderUnits: '20000000',
+#   recipientUnits: '0',
+#   senderNonce: 0,
+#   settlementRows: 0
+# } {
+#   senderUnits: '16500000',
+#   recipientUnits: '3500000',
+#   senderNonce: 1,
+#   settlementRows: 0
+# } {
+#   senderUnits: '16500000',
+#   recipientUnits: '3500000',
+#   senderNonce: 1,
+#   settlementRows: 1
+# }
+# Final receipt (isolated Anvil) {
+#   hash: '0xccb2d4f8fee9cfe5c4fe31224580eac953f9e795501560e83a19ef3e1b6c583e',
+#   block: '1',
+#   units: '3500000',
+#   feeWei: '109408000000000',
+#   logIndex: 0,
+#   blockHash: '0xc80991c5a8a1aad5c8899e8fa4a2af7c78340d8942c579158f41f041aa7af869',
+#   recordedAt: '2026-11-25T00:09:39.741887+00:00',
+#   asset: 'USDC',
+#   network: 'ethereum-sepolia',
+#   chainId: 11155111,
+#   tokenContract: '0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238',
+#   source: '0xb75506F3aa7835208724d006a20d5D58d05ab6F6',
+#   destination: '0x2222222222222222222222222222222222222222'
+# }
+# Subtest: HTTP recovery after Anvil mines a transfer and the RPC response is lost
+ok 18 - HTTP recovery after Anvil mines a transfer and the RPC response is lost
+  ---
+  duration_ms: 1765.893142
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4537.027041
