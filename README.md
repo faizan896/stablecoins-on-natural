@@ -4,6 +4,18 @@ A single outbound settlement leg for a contractor who accepts USDC. An agent sub
 
 **What works.** One authorized transfer of 0.50 Circle test USDC finalized on Ethereum Sepolia. The recipient balance increased by 500,000 base units, and eight reconciliation replays left one PostgreSQL settlement posting. An isolated Anvil test covers lost acknowledgements and restart recovery. Natural sandbox integration remains unverified. [Public transaction](https://sepolia.etherscan.io/tx/0x121b0eb5b8dc7678d8b959cfae0d2129bec12ac1054fa7a374c43182dd2a92cd) · [Settlement evidence](evidence/sepolia-settlement.json) · [18-test suite](evidence/sepolia-suite.tap)
 
+## External engineering review
+
+Start with the two recorded payments in the [engineering handoff](docs/console-handoff.md). Compare the public receipt with the explorer and inspect the local recovery trace to see what happened between mining and ledger posting. The accompanying 37-second browser recording and three screenshots show those same archived outcomes.
+
+| Review question | Where to inspect |
+|---|---|
+| What would Natural call? | `RailAdapter` implements `AuthorizedLegPort` for creation, approval, execution and reconciliation. Natural would bind an authorized, reserved Route Leg to these commands and map the resulting receipt to the parent Money Movement Request. [Interface and ownership](docs/integration-boundaries.md) |
+| What survives a crash after submission? | PostgreSQL commits signed bytes, nonce and hash before broadcast. Recovery reuses those bytes. Finalized contract evidence, hold consumption and a unique posting determine the outcome. [Sequence diagram](docs/architecture.md) · [Recorded recovery](evidence/recovery.json) |
+| Which parts need Natural's infrastructure? | Agent grants, beneficiary screening, cross-rail reservations, custody policy, provider statements and parent payment state. [Security review and integration inputs](docs/console-handoff.md) |
+
+For the review revision, use `gh repo clone faizan896/stablecoins-on-natural`, enter the clone and run `gh pr checkout 1`. Repository access is required. The archived evidence and public explorer link above can be inspected without starting services or configuring a signer.
+
 ## Open the engineering console on your Mac
 
 Install Node.js 22.13+ and Docker Desktop with Compose. In the project directory run
@@ -44,15 +56,17 @@ Run the demo again to replay the same economic legs. IDs, timestamps and hashes 
 
 ## Build and verify
 
+With Node 22.13+ and Docker Compose, run the simulation tests from the PR checkout. These tests exercise amount conversion, authorization, idempotency, holds, recovery and SQL reconciliation using PostgreSQL and a simulated transport. They do not start a chain.
+
 ~~~sh
 npm ci
 npm run setup
 docker compose up -d --wait db
 npm run build
-npm test
+node --env-file=.env --import tsx --test test/domain.test.ts test/adapter.test.ts
 ~~~
 
-The tests create and remove isolated PostgreSQL schemas. The EVM test starts a loopback Anvil node, generates a disposable signer, installs fixture bytecode in that node only, sends a signed transaction and checks the recipient balance. It also changes the local chain view to exercise a settlement break. No faucet or API key is needed. To run the Node API directly, start the database as above and run `npm start` with the Compose API stopped. [Captured test run](evidence/tests.tap)
+Expect **13 passes**. To reproduce the **full 18-test suite** on an isolated development machine, run `npm test` after the same setup. Five additional tests use disposable local Anvil nodes for the fee ceiling, receipt validation, recovery and browser gateway. The full suite executes local fixture transactions. It needs no public RPC credentials or testnet funds. Each database-backed test creates and removes its own schema. [Captured full run](evidence/sepolia-suite.tap)
 
 ## Review path
 
