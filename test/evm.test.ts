@@ -48,6 +48,21 @@ test("operator fee ceiling binds the Sepolia quote and signed bytes", async (t) 
   await rpc("anvil_setNextBlockBaseFeePerGas", [toHex(ceiling + 1n)]);
   await rpc("evm_mine", []);
   await assert.rejects(rail.prepare(terms), /network_fee_above_operator_ceiling/);
+
+  // The operator's bid fits the total fee budget while the RPC's extra headroom does not.
+  const maxTotalFee = 10n ** 16n;
+  const maxBid = maxTotalFee / tx.gas;
+  await rpc("anvil_setNextBlockBaseFeePerGas", [toHex(maxBid - tip)]);
+  await rpc("evm_mine", []);
+  await assert.rejects(ordinary.quote(units), /test_fee_cap_exceeded/);
+  const capped = new SepoliaChain(url, signer, simRecipient, String(maxBid));
+  const boundedQuote = await capped.quote(units);
+  assert.equal(BigInt(boundedQuote.feeCapWei), tx.gas * maxBid);
+  const signed = await capped.prepare({
+    ...terms,
+    feeCapWei: boundedQuote.feeCapWei,
+  });
+  assert.equal(parseTransaction(signed.raw).maxFeePerGas, maxBid);
 });
 
 test("Sepolia transport on isolated Anvil: native EVM execution, event evidence and break handling", async (t) => {

@@ -131,10 +131,6 @@ export class SepoliaChain implements Transport {
     ]);
     requireThat(simulation.result === true, "transfer_restricted");
     const gas = (estimate * 120n + 99n) / 100n;
-    requireThat(
-      gas <= 200000n && gas * suggested.maxFeePerGas <= 10000000000000000n,
-      "test_fee_cap_exceeded",
-    );
     const fees = { ...suggested };
     if (
       this.maxFeePerGas !== undefined &&
@@ -149,6 +145,10 @@ export class SepoliaChain implements Transport {
       fees.maxFeePerGas = this.maxFeePerGas;
     }
     const cap = gas * fees.maxFeePerGas;
+    requireThat(
+      gas <= 200000n && cap <= 10000000000000000n,
+      "test_fee_cap_exceeded",
+    );
     requireThat(eth >= cap, "insufficient_gas");
     return {
       gas,
