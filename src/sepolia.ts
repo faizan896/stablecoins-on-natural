@@ -62,11 +62,20 @@ export class SepoliaChain implements Transport {
   readonly source: Address;
   readonly destination: Address;
   private readonly rpc;
+  private readonly maxFeePerGas?: bigint;
   constructor(
     url: string,
     private readonly signer: Signer,
     destination: string,
+    maxFeePerGasWei?: string,
   ) {
+    if (maxFeePerGasWei !== undefined) {
+      requireThat(
+        /^[1-9][0-9]{0,18}$/.test(maxFeePerGasWei),
+        "invalid_fee_ceiling",
+      );
+      this.maxFeePerGas = BigInt(maxFeePerGasWei);
+    }
     const endpoint = new URL(url);
     requireThat(
       endpoint.protocol === "https:" ||
@@ -113,7 +122,7 @@ export class SepoliaChain implements Transport {
       args: [this.destination, units],
       account: this.source,
     } as const;
-    const [simulation, estimate, fees, eth, gasPrice] = await Promise.all([
+    const [simulation, estimate, suggested, eth, gasPrice] = await Promise.all([
       this.rpc.simulateContract(call),
       this.rpc.estimateContractGas(call),
       this.rpc.estimateFeesPerGas(),
@@ -122,6 +131,19 @@ export class SepoliaChain implements Transport {
     ]);
     requireThat(simulation.result === true, "transfer_restricted");
     const gas = (estimate * 120n + 99n) / 100n;
+    const fees = { ...suggested };
+    if (
+      this.maxFeePerGas !== undefined &&
+      suggested.maxFeePerGas > this.maxFeePerGas
+    ) {
+      const { baseFeePerGas } = await this.rpc.getBlock({ blockTag: "latest" });
+      requireThat(
+        baseFeePerGas !== null &&
+          baseFeePerGas + fees.maxPriorityFeePerGas <= this.maxFeePerGas,
+        "network_fee_above_operator_ceiling",
+      );
+      fees.maxFeePerGas = this.maxFeePerGas;
+    }
     const cap = gas * fees.maxFeePerGas;
     requireThat(
       gas <= 200000n && cap <= 10000000000000000n,

@@ -3,12 +3,67 @@ import assert from "node:assert/strict";
 import { mkdtemp, writeFile, rm, chmod } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { erc20Abi, toHex } from "viem";
+import { erc20Abi, parseTransaction, toHex } from "viem";
 import { privateKeyToAccount, generatePrivateKey } from "viem/accounts";
 import { fileSigner, SepoliaChain } from "../src/sepolia.js";
 import { token, simRecipient, termsOf } from "../src/domain.js";
 import { fixture, httpFixture } from "./helpers.js";
 import { startAnvil } from "./anvil.js";
+
+test("operator fee ceiling binds the Sepolia quote and signed bytes", async (t) => {
+  const { url, client, rpc, storage, slot, balanceSlot } = await startAnvil(t);
+  const account = privateKeyToAccount(generatePrivateKey());
+  const signer = { address: account.address, sign: account.signTransaction };
+  const units = 500000n;
+  await storage(slot(1n), 6n);
+  await storage(balanceSlot(account.address), units);
+  await rpc("anvil_setBalance", [account.address, toHex(10n ** 18n)]);
+  await rpc("anvil_setNextBlockBaseFeePerGas", [toHex(1000000000n)]);
+  await rpc("evm_mine", []);
+  const tip = await client.estimateMaxPriorityFeePerGas();
+  const ceiling = 1000000000n + tip;
+  const rail = new SepoliaChain(url, signer, simRecipient, String(ceiling));
+  const ordinary = new SepoliaChain(url, signer, simRecipient);
+  assert.throws(
+    () => new SepoliaChain(url, signer, simRecipient, "-1"),
+    /invalid_fee_ceiling/,
+  );
+  const quote = await rail.quote(units);
+  const ordinaryQuote = await ordinary.quote(units);
+  assert.ok(BigInt(quote.feeCapWei) < BigInt(ordinaryQuote.feeCapWei));
+  const terms = {
+    source: signer.address,
+    destination: simRecipient,
+    units: String(units),
+    feeCapWei: quote.feeCapWei,
+  };
+  await assert.rejects(
+    rail.prepare({ ...terms, feeCapWei: String(BigInt(quote.feeCapWei) - 1n) }),
+    /quoted_fee_exceeded/,
+  );
+  const tx = parseTransaction((await rail.prepare(terms)).raw);
+  assert.equal(tx.maxFeePerGas, ceiling);
+  assert.ok(tx.gas !== undefined);
+  assert.equal(tx.gas * ceiling, BigInt(quote.feeCapWei));
+  await rpc("anvil_setNextBlockBaseFeePerGas", [toHex(ceiling + 1n)]);
+  await rpc("evm_mine", []);
+  await assert.rejects(rail.prepare(terms), /network_fee_above_operator_ceiling/);
+
+  // The operator's bid fits the total fee budget while the RPC's extra headroom does not.
+  const maxTotalFee = 10n ** 16n;
+  const maxBid = maxTotalFee / tx.gas;
+  await rpc("anvil_setNextBlockBaseFeePerGas", [toHex(maxBid - tip)]);
+  await rpc("evm_mine", []);
+  await assert.rejects(ordinary.quote(units), /test_fee_cap_exceeded/);
+  const capped = new SepoliaChain(url, signer, simRecipient, String(maxBid));
+  const boundedQuote = await capped.quote(units);
+  assert.equal(BigInt(boundedQuote.feeCapWei), tx.gas * maxBid);
+  const signed = await capped.prepare({
+    ...terms,
+    feeCapWei: boundedQuote.feeCapWei,
+  });
+  assert.equal(parseTransaction(signed.raw).maxFeePerGas, maxBid);
+});
 
 test("Sepolia transport on isolated Anvil: native EVM execution, event evidence and break handling", async (t) => {
   const { url, client, rpc, slot, storage, balanceSlot } = await startAnvil(t);
